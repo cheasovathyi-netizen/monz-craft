@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MonZ Craft — Art & Craft Supplies</title>
+  <style>
+    :root{--accent:#8b5cf6;--bg:#f7f7fb;--card:#fff;--muted:#666}
+    body{font-family:Inter,Segoe UI,system-ui,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:#111}
+    header{background:linear-gradient(90deg,#ffffff66,#f3f0ff);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #eee}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{font-size:18px;margin:0}
+    .search{max-width:520px;flex:1;margin-left:18px}
+    .search input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #e3e3e8;outline:none;font-size:14px}
+
+    .container{display:grid;grid-template-columns:220px 1fr;gap:20px;padding:20px;max-width:1100px;margin:18px auto}
+    nav.categories{background:transparent;padding:12px;border-radius:10px}
+    nav .cat-list{list-style:none;padding:0;margin:0}
+    nav .cat-list li{margin-bottom:8px}
+    nav button.cat{width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid transparent;background:#fff;cursor:pointer}
+    nav button.cat.active{border-color:var(--accent);box-shadow:0 4px 14px rgba(138,92,246,0.12)}
+
+    main.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+    .card{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 1px 0 rgba(0,0,0,0.03);border:1px solid #f0eff5}
+    .card h3{margin:6px 0 2px;font-size:15px}
+    .meta{font-size:13px;color:var(--muted)}
+    .badge{display:inline-block;margin-top:8px;padding:6px 8px;border-radius:999px;background:#faf7ff;border:1px solid #f0ecff;font-size:12px;color:var(--accent)}
+
+    footer{max-width:1100px;margin:24px auto;padding:10px 20px;color:var(--muted);font-size:13px}
+
+    /* small screens */
+    @media (max-width:720px){.container{grid-template-columns:1fr;padding:12px}nav{order:2}.search{order:3;margin:12px 0 0}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">MC</div>
+      <div>
+        <h1>MonZ Craft</h1>
+        <div style="font-size:13px;color:var(--muted)">Art & craft supplies — simple product catalog</div>
+      </div>
+    </div>
+
+    <div class="search">
+      <input id="searchInput" placeholder="Search products or type to filter (e.g. 'acrylic', 'yarn')" aria-label="Search products" />
+    </div>
+  </header>
+
+  <div class="container">
+    <nav class="categories" aria-label="Product categories">
+      <ul class="cat-list" id="categoryList">
+        <!-- categories populated by JS -->
+      </ul>
+    </nav>
+
+    <main>
+      <section id="productsGrid" class="grid" aria-live="polite">
+        <!-- product cards injected by JS -->
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Tip: click a category to filter. Use the search box to find product names or keywords. This is a single-file template — edit the products array in the HTML to change inventory.
+  </footer>
+
+  <script>
+    // ====== SAMPLE DATA ======
+    // Edit or replace this array with your real products
+    const PRODUCTS = [
+      {id:1,name:'Acrylic Paint Set (12 colors)',category:'Painting & Drawing',meta:'12 x 12ml tubes'},
+      {id:2,name:'Watercolor Pan Set (24)',category:'Painting & Drawing',meta:'Compact travel set'},
+      {id:3,name:'Sketching Pencil Pack',category:'Painting & Drawing',meta:'6 graphite pencils + sharpener'},
+
+      {id:4,name:'Cardstock 300gsm (A4)',category:'Paper Crafts',meta:'100 sheets, assorted colors'},
+      {id:5,name:'Scrapbook Starter Kit',category:'Paper Crafts',meta:'Stickers, papers, embellishments'},
+
+      {id:6,name:'Cotton Yarn 200g',category:'Textiles & Fabric',meta:'100% cotton, multiple colors'},
+      {id:7,name:'Embroidery Starter Kit',category:'Textiles & Fabric',meta:'Hoop, threads, needles, pattern'},
+
+      {id:8,name:'Bead Jewelry Kit',category:'Jewelry Making',meta:'Glass beads, wires, clasps'},
+      {id:9,name:'Resin Pendant Mold',category:'Jewelry Making',meta:'Silicone mold, 5 shapes'},
+
+      {id:10,name:'Air-Dry Clay 1kg',category:'Clay & Pottery',meta:'Smooth finish, paints well'},
+      {id:11,name:'Polymer Clay Assorted',category:'Clay & Pottery',meta:'24 colors, oven-bake'},
+
+      {id:12,name:'Glue Gun + 5 Sticks',category:'Craft Tools & Supplies',meta:'Low-heat glue gun'},
+      {id:13,name:'Precision Craft Knife',category:'Craft Tools & Supplies',meta:'Extra blades included'},
+
+      {id:14,name:'Wooden Coaster Blanks (4pcs)',category:'Wood & Leather',meta:'Maple, unfinished'},
+      {id:15,name:'Leather Craft Sheet',category:'Wood & Leather',meta:'20x30cm, veg-tanned'},
+
+      {id:16,name:'Kids Finger Paint Set',category:"Kids & Educational Crafts",meta:'Washable paints, 6 colors'},
+      {id:17,name:'Playdough Pack',category:"Kids & Educational Crafts",meta:'4 colors, non-toxic'},
+
+      {id:18,name:'Resin Epoxy Kit (Small)',category:'Mixed Media & Specialty',meta:'Includes mica powder and cups'},
+      {id:19,name:'Alcohol Ink Set',category:'Mixed Media & Specialty',meta:'12 vibrant colors'}
+    ];
+
+    // ====== CATEGORY LIST (derived from PRODUCTS) ======
+    const CATEGORIES = Array.from(new Set(PRODUCTS.map(p=>p.category))).sort();
+
+    // ====== DOM references ======
+    const categoryList = document.getElementById('categoryList');
+    const productsGrid = document.getElementById('productsGrid');
+    const searchInput = document.getElementById('searchInput');
+
+    let activeCategory = null; // null = all
+
+    function renderCategories(){
+      const allBtn = document.createElement('li');
+      allBtn.innerHTML = `<button class="cat active" data-cat="all">All categories</button>`;
+      categoryList.appendChild(allBtn);
+
+      CATEGORIES.forEach(cat=>{
+        const li = document.createElement('li');
+        li.innerHTML = `<button class="cat" data-cat="${cat}">${cat}</button>`;
+        categoryList.appendChild(li);
+      });
+
+      categoryList.addEventListener('click', e=>{
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const cat = btn.dataset.cat;
+        document.querySelectorAll('button.cat').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = (cat === 'all') ? null : cat;
+        renderProducts();
+      });
+    }
+
+    function createCard(product){
+      const div = document.createElement('article');
+      div.className = 'card';
+      div.dataset.category = product.category;
+      div.innerHTML = `
+        <div style="height:96px;border-radius:8px;background:linear-gradient(135deg,#fafafa,#fff);display:flex;align-items:center;justify-content:center;font-weight:600;color:#aaa">Image</div>
+        <h3>${product.name}</h3>
+        <div class="meta">${product.category}</div>
+        <div class="meta">${product.meta}</div>
+        <div class="badge">SKU: ${String(product.id).padStart(4,'0')}</div>
+      `;
+      return div;
+    }
+
+    function renderProducts(){
+      const q = searchInput.value.trim().toLowerCase();
+      productsGrid.innerHTML = '';
+      const filtered = PRODUCTS.filter(p=>{
+        if(activeCategory && p.category !== activeCategory) return false;
+        if(!q) return true;
+        return (p.name + ' ' + p.category + ' ' + (p.meta||'')).toLowerCase().includes(q);
+      });
+
+      if(filtered.length === 0){
+        productsGrid.innerHTML = `<div style="grid-column:1/-1;padding:20px;background:#fff;border-radius:10px;text-align:center;color:${'#666'}">No products found.</div>`;
+        return;
+      }
+
+      filtered.forEach(p=>productsGrid.appendChild(createCard(p)));
+    }
+
+    // ====== search debounce ======
+    let t;
+    searchInput.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(renderProducts,150)});
+
+    // ====== init ======
+    renderCategories();
+    renderProducts();
+  </script>
+</body>
+</html>
